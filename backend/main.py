@@ -1,4 +1,4 @@
-"""FastAPI service for the MedShare classroom prototype.
+﻿"""FastAPI service for the MedShare classroom prototype.
 
 All state is in memory. Review actions are simulated and do not establish
 medicine safety, legal eligibility, pharmacist credentials, or availability.
@@ -7,6 +7,8 @@ from copy import deepcopy
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 import data
 from schemas import DonationCreate, RequestCreate, ReviewAction
@@ -193,10 +195,15 @@ def reset_demo():
     }
 
 
-@app.get("/")
-def root():
-    return {
-        "message": "MedShare Prototype API is running.",
-        "docs": "/docs",
-        "health": "/api/health",
-    }
+frontend_dist = Path(__file__).resolve().parent / "frontend" / "dist"
+
+if frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+else:
+    @app.get("/")
+    def root():
+        return {
+            "message": "MedShare Prototype API is running.",
+            "docs": "/docs",
+            "health": "/api/health",
+        }
